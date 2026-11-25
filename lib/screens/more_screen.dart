@@ -3,9 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/arabic_text.dart';
+import '../core/audio_cache.dart';
 import '../core/app_colors.dart';
 import '../core/app_settings.dart';
 import '../core/theme_controller.dart';
+import '../core/audio_downloads.dart';
+import 'downloads_screen.dart';
 import 'about_screen.dart';
 import 'favorites_screen.dart';
 
@@ -43,6 +47,39 @@ class MoreScreen extends StatelessWidget {
     final String text =
     kShareLink.isEmpty ? kShareText : '$kShareText\n$kShareLink';
     await SharePlus.instance.share(ShareParams(text: text));
+  }
+
+  // "٤٢ م.ب" or "لا توجد صوتيات محفوظة".
+  String _cacheLabel(int bytes) {
+    if (bytes <= 0) return 'لا توجد صوتيات محفوظة';
+    final int mb = (bytes / (1024 * 1024)).ceil();
+    return 'المحفوظ: ${toArabicDigits(mb)} م.ب';
+  }
+
+  // Asks first, then deletes the saved recitations.
+  Future<void> _clearAudio(BuildContext context) async {
+    if (audioCacheSizeNotifier.value <= 0) return;
+
+    final bool? yes = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('مسح الصوتيات المحفوظة'),
+        content: const Text(
+          'ستُحذف التلاوات المحفوظة على جهازك، ويمكنك الاستماع إليها مرة أخرى بوجود الإنترنت.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('مسح'),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await clearAudioCache();
   }
 
   // Opens the mail app. If there is none, copies the address instead.
@@ -142,6 +179,42 @@ class MoreScreen extends StatelessWidget {
                     value: on,
                     onChanged: setKeepScreenOn,
                   ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            ValueListenableBuilder<Map<String, int>>(
+              valueListenable: downloadedNotifier,
+              builder: (context, saved, _) {
+                return _MoreTile(
+                  icon: Icons.download_for_offline_outlined,
+                  title: 'التحميلات',
+                  subtitle: saved.isEmpty
+                      ? 'لا توجد سور محمّلة'
+                      : '${toArabicDigits(saved.length)} محمّلة',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DownloadsScreen(),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            ValueListenableBuilder<int>(
+              valueListenable: audioCacheSizeNotifier,
+              builder: (context, bytes, _) {
+                return _MoreTile(
+                  icon: Icons.delete_sweep_outlined,
+                  title: 'الصوتيات المحفوظة',
+                  subtitle: _cacheLabel(bytes),
+                  onTap: () => _clearAudio(context),
                 );
               },
             ),

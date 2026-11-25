@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+
 
 import 'dart:async';
 
+import 'core/audio_cache.dart';
 import 'core/app_settings.dart';
 import 'core/app_colors.dart';
 import 'core/app_theme.dart';
@@ -13,6 +16,8 @@ import 'core/dedication_state.dart';
 import 'core/tasbih_data.dart';
 import 'core/tasbih_icon.dart';
 import 'core/wird_data.dart';
+import 'core/audio_data.dart';
+import 'core/audio_downloads.dart';
 import 'screens/wird_screen.dart';
 import 'screens/tasbih_screen.dart';
 import 'screens/dedication_screen.dart';
@@ -25,12 +30,21 @@ import 'screens/quran_screen.dart';
 Future<void> main() async {
   // Needed because we use plugins before runApp.
   WidgetsFlutterBinding.ensureInitialized();
+  // Lets the audio keep playing in the background, with a notification.
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.noorlaha.noor_laha.audio',
+    androidNotificationChannelName: 'تلاوة القرآن',
+    androidNotificationOngoing: true,
+  );
   await loadReaderSettings();
   await loadSavedItems();
   await loadThemeMode();
   await loadTasbih();
   await loadWird();
   await loadAppSettings();
+  await loadAudioSettings();
+  await loadDownloads();
+  unawaited(refreshAudioCacheSize());
 
   // The dedication page shows once a day.
   final bool showDedication = await shouldShowDedication();

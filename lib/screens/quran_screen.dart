@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/arabic_text.dart';
 import '../core/saved_items.dart';
+import '../core/audio_downloads.dart';
+import 'download_sheet.dart';
 import '../data/quran_data.dart';
 import 'reader_screen.dart';
 
@@ -129,6 +131,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       final Surah surah = shown[i];
                       return _SurahTile(
                         surah: surah,
+                        data: data,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -158,9 +161,14 @@ class _QuranScreenState extends State<QuranScreen> {
 // favorite heart. It shows a bookmark with a count if the surah has bookmarks.
 class _SurahTile extends StatelessWidget {
   final Surah surah;
+  final QuranData data;
   final VoidCallback onTap;
 
-  const _SurahTile({required this.surah, required this.onTap});
+  const _SurahTile({
+    required this.surah,
+    required this.data,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +276,46 @@ class _SurahTile extends StatelessWidget {
                       const _SajdaMark(),
                       const SizedBox(width: 4),
                     ],
+
+                    // Download button: shows the state of this surah.
+                    ListenableBuilder(
+                      listenable: Listenable.merge([
+                        downloadedNotifier,
+                        activeDownloadNotifier,
+                      ]),
+                      builder: (context, _) {
+                        final DownloadState? active =
+                            activeDownloadNotifier.value;
+                        final bool running =
+                            active != null && active.surah == surah.number;
+                        final bool saved = isSurahDownloadedByAny(surah.number);
+
+                        return IconButton(
+                          tooltip: 'تحميل السورة',
+                          visualDensity: VisualDensity.compact,
+                          icon: running
+                              ? SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              value: active.fraction,
+                              strokeWidth: 2.5,
+                              color: colors.accent,
+                            ),
+                          )
+                              : Icon(
+                            saved
+                                ? Icons.download_done_rounded
+                                : Icons.download_for_offline_outlined,
+                            color: saved
+                                ? colors.accent
+                                : colors.mutedText,
+                            size: 22,
+                          ),
+                          onPressed: () => showDownloadSheet(context, surah),
+                        );
+                      },
+                    ),
 
                     // Favorite heart.
                     IconButton(

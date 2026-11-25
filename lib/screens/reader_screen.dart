@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import 'dart:async';
@@ -16,6 +17,8 @@ import '../core/arabic_text.dart';
 import '../core/reader_settings.dart';
 import '../data/quran_data.dart';
 import '../core/saved_items.dart';
+import '../core/quran_audio.dart';
+import 'audio_bar.dart';
 
 // Quran reader. The user chooses between swiping pages or scrolling.
 class ReaderScreen extends StatefulWidget {
@@ -54,12 +57,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
   // True while the user is choosing several ayahs.
   bool _selectMode = false;
 
+  // Asks the page views to move to this page (0 means no request).
+  final ValueNotifier<int> _followPage = ValueNotifier<int>(0);
+
   @override
   void initState() {
     super.initState();
     // Keep the screen on while reading, when the user turned it on.
     keepScreenOnNotifier.addListener(_syncWakelock);
     _syncWakelock();
+    // Turn the page when the audio moves to an ayah on another page.
+    QuranAudio.instance.current.addListener(_onAudioAyah);
     // Save the first page as the last read position. We wait for the first
     // frame because saving notifies other screens (like the home card).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -74,10 +82,38 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     _wirdTimer?.cancel();
     _selection.dispose();
-    super.dispose();
+    _followPage.dispose();
+    QuranAudio.instance.current.removeListener(_onAudioAyah);
+    // The audio belongs to the reader, so it stops when the reader closes.
+    // It runs after this frame, because stopping notifies listeners.
+    Future.microtask(QuranAudio.instance.stop);
     keepScreenOnNotifier.removeListener(_syncWakelock);
     // Let the screen sleep normally again when the reader closes.
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
+    super.dispose();
+  }
+
+  // Moves to the page of the ayah that is being played.
+  void _onAudioAyah() {
+    final AyahRef? ref = QuranAudio.instance.current.value;
+    if (ref == null) return;
+
+    final int page = widget.data.pageOf(ref.surah, ref.ayah);
+    if (page == _page) return;
+
+    _followPage.value = 0; // so asking for the same page twice still fires
+    _followPage.value = page;
+  }
+
+  // The headphones button: start listening from this page, or stop.
+  void _toggleListening() {
+    final QuranAudio audio = QuranAudio.instance;
+    if (audio.status.value != AudioStatus.idle) {
+      audio.stop();
+      return;
+    }
+    final AyahRef first = widget.data.ayahsOfPage(_page).first;
+    unawaited(audio.play(widget.data, first, keepGoing: true));
   }
 
   // Applies the "keep screen on" setting to the device.
@@ -307,6 +343,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 );
               },
             ),
+            // Listen to the recitation from this page.
+            ValueListenableBuilder<AudioStatus>(
+              valueListenable: QuranAudio.instance.status,
+              builder: (context, status, _) {
+                final bool active = status != AudioStatus.idle;
+                return IconButton(
+                  tooltip: active ? 'إيقاف الاستماع' : 'استماع',
+                  icon: Icon(
+                    active
+                        ? Icons.headphones_rounded
+                        : Icons.headphones_outlined,
+                    color: active ? colors.accent : null,
+                  ),
+                  onPressed: _toggleListening,
+                );
+              },
+            ),
             IconButton(
               tooltip: 'إعدادات القراءة',
               icon: const Icon(Icons.tune_rounded),
@@ -329,6 +382,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   key: const ValueKey('pages'),
                   data: widget.data,
                   initialPage: _page,
+                  followPage: _followPage,
                   onPageChanged: _onPageChanged,
                 );
               }
@@ -336,6 +390,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 key: const ValueKey('scroll'),
                 data: widget.data,
                 initialPage: _page,
+                followPage: _followPage,
                 onPageChanged: _onPageChanged,
               );
             },
@@ -347,22 +402,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
           onCopy: _copySelection,
           onBookmark: _bookmarkSelection,
         )
-            : null,
+            : AudioBar(data: widget.data),
       ),
     );
   }
 }
 
-// Mode 1: swipe between pages like a real book.
 class _PagedBody extends StatefulWidget {
   final QuranData data;
   final int initialPage;
+  final ValueListenable<int> followPage;
   final ValueChanged<int> onPageChanged;
 
   const _PagedBody({
     super.key,
     required this.data,
     required this.initialPage,
+    required this.followPage,
     required this.onPageChanged,
   });
 
@@ -375,9 +431,33 @@ class _PagedBodyState extends State<_PagedBody> {
   PageController(initialPage: widget.initialPage - 1);
 
   @override
+  void initState() {
+    super.initState();
+    widget.followPage.addListener(_onFollow);
+  }
+
+  @override
   void dispose() {
+    widget.followPage.removeListener(_onFollow);
     _controller.dispose();
     super.dispose();
+  }
+
+  // Follows the audio: slide to the next page, or jump when it is far.
+  void _onFollow() {
+    final int target = widget.followPage.value - 1;
+    if (target < 0 || !_controller.hasClients) return;
+
+    final int shown = _controller.page?.round() ?? target;
+    if ((shown - target).abs() <= 1) {
+      _controller.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    } else {
+      _controller.jumpToPage(target);
+    }
   }
 
   @override
@@ -403,12 +483,14 @@ class _PagedBodyState extends State<_PagedBody> {
 class _ScrollBody extends StatefulWidget {
   final QuranData data;
   final int initialPage;
+  final ValueListenable<int> followPage;
   final ValueChanged<int> onPageChanged;
 
   const _ScrollBody({
     super.key,
     required this.data,
     required this.initialPage,
+    required this.followPage,
     required this.onPageChanged,
   });
 
@@ -418,18 +500,33 @@ class _ScrollBody extends StatefulWidget {
 
 class _ScrollBodyState extends State<_ScrollBody> {
   final ItemPositionsListener _positions = ItemPositionsListener.create();
+  final ItemScrollController _scroll = ItemScrollController();
   late int _lastReported = widget.initialPage;
 
   @override
   void initState() {
     super.initState();
     _positions.itemPositions.addListener(_onPositions);
+    widget.followPage.addListener(_onFollow);
   }
 
   @override
   void dispose() {
+    widget.followPage.removeListener(_onFollow);
     _positions.itemPositions.removeListener(_onPositions);
     super.dispose();
+  }
+
+  // Follows the audio: scroll to the page of the ayah being played.
+  void _onFollow() {
+    final int page = widget.followPage.value;
+    if (page < 1 || !_scroll.isAttached) return;
+
+    _scroll.scrollTo(
+      index: page - 1,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOut,
+    );
   }
 
   // Finds the first page that is still visible and reports it.
@@ -455,6 +552,7 @@ class _ScrollBodyState extends State<_ScrollBody> {
       itemCount: widget.data.pageCount,
       initialScrollIndex: widget.initialPage - 1,
       itemPositionsListener: _positions,
+      itemScrollController: _scroll,
       itemBuilder: (context, i) {
         return _MushafPage(
           key: ValueKey(i + 1),
@@ -546,8 +644,11 @@ class _MushafPageState extends State<_MushafPage> {
       final int ayahStart = offset;
       final bool isMarked = marked.contains(ref);
 
-      // A selected ayah has a stronger highlight than a bookmarked one.
-      final Color? highlight = selected.contains(ref)
+      // The ayah being played has the strongest highlight, then a selected
+      // one, then a bookmarked one.
+      final Color? highlight = ref == QuranAudio.instance.current.value
+          ? colors.accent.withValues(alpha: 0.32)
+          : selected.contains(ref)
           ? colors.accent.withValues(alpha: 0.18)
           : isMarked
           ? colors.accent.withValues(alpha: 0.08)
@@ -677,6 +778,7 @@ class _MushafPageState extends State<_MushafPage> {
         readerFontNotifier,
         scope.selection,
         bookmarksNotifier,
+        QuranAudio.instance.current,
       ]),
       builder: (context, _) {
         final double fontSize = readerFontSizeNotifier.value;
@@ -1668,6 +1770,24 @@ class _AyahSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
 
+            // Listen from this ayah: it plays once and then asks to continue.
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.play_circle_outline_rounded,
+                color: colors.accent,
+              ),
+              title: Text(
+                'استماع من هذه الآية',
+                style: TextStyle(color: colors.bodyText),
+              ),
+              onTap: () {
+                Navigator.of(context).pop(false);
+                unawaited(
+                  QuranAudio.instance.play(data, ref, keepGoing: false),
+                );
+              },
+            ),
             // Bookmark: the text changes if this ayah already has one.
             ValueListenableBuilder<List<AyahRef>>(
               valueListenable: bookmarksNotifier,
