@@ -140,6 +140,7 @@ class QuranAudio {
     _token++;
     _loading = false;
     _wantPlaying = false;
+    offlineReciterNotifier.value = null;
     status.value = AudioStatus.idle;
     current.value = null;
     unawaited(_player.stop().catchError((Object _) {}));
@@ -184,13 +185,20 @@ class QuranAudio {
     // With no internet, a surah downloaded by another reciter is used.
     File? downloaded =
     await downloadedAyahFile(reciter, ref.surah, ref.ayah);
-    downloaded ??= await offlineFallbackFile(reciter, ref.surah, ref.ayah);
+    if (downloaded != null) {
+      offlineReciterNotifier.value = null;
+    } else {
+      downloaded = await offlineFallbackFile(reciter, ref.surah, ref.ayah);
+    }
     if (token != _token) return;
 
     if (downloaded != null) {
+      // The notification names the reciter that is really heard.
+      final MediaItem heardItem =
+      _mediaItem(offlineReciterNotifier.value ?? reciter, ref);
       try {
         await _player
-            .setAudioSource(AudioSource.file(downloaded.path, tag: item))
+            .setAudioSource(AudioSource.file(downloaded.path, tag: heardItem))
             .timeout(_loadTimeout);
         if (token != _token) return;
 

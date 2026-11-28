@@ -4,6 +4,7 @@ import '../core/app_colors.dart';
 import '../core/arabic_text.dart';
 import '../core/saved_items.dart';
 import '../core/audio_downloads.dart';
+import 'download_all_sheet.dart';
 import 'download_sheet.dart';
 import '../data/quran_data.dart';
 import 'reader_screen.dart';
@@ -79,13 +80,20 @@ class _QuranScreenState extends State<QuranScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'المصحف الشريف',
-                        style: TextStyle(
-                          color: colors.title,
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'المصحف الشريف',
+                              style: TextStyle(
+                                color: colors.title,
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          FullQuranDownloadButton(data: data),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       TextField(

@@ -255,6 +255,25 @@ Future<void> deleteDownload(String reciterId, int surah) async {
   await _saveDownloads();
 }
 
+// Deletes everything saved for one reciter (all of his surahs). It does
+// nothing while a download of this reciter is running.
+Future<void> deleteAllDownloadsOf(String reciterId) async {
+  if (activeDownloadNotifier.value?.reciterId == reciterId) return;
+
+  try {
+    final Directory root = await _root();
+    final Directory dir = Directory('${root.path}/$reciterId');
+    if (dir.existsSync()) await dir.delete(recursive: true);
+  } catch (_) {
+    // The entries are removed anyway.
+  }
+
+  final Map<String, int> next = {...downloadedNotifier.value}
+    ..removeWhere((key, _) => key.startsWith('$reciterId:'));
+  downloadedNotifier.value = next;
+  await _saveDownloads();
+}
+
 // Downloads every missing ayah of the active surah, a few at a time.
 Future<void> _run() async {
   final DownloadState? start = activeDownloadNotifier.value;
@@ -432,13 +451,36 @@ Future<bool> hasInternet() async {
   return online;
 }
 
+// The reciter that is really heard now when the chosen one is replaced by a
+// downloaded reciter because there is no internet. Null in the normal case.
+final ValueNotifier<Reciter?> offlineReciterNotifier =
+ValueNotifier<Reciter?>(null);
+
 // Offline playback: when the chosen reciter has no saved file for this ayah,
 // but the surah is downloaded with another reciter, and there is no
 // internet, returns that other reciter's file. Otherwise returns null.
+// It also tells the screen who is really being heard.
 Future<File?> offlineFallbackFile(Reciter chosen, int surah, int ayah) async {
   final Reciter? other = downloadedReciterFor(surah);
-  if (other == null || other.id == chosen.id) return null;
+  if (other == null || other.id == chosen.id || await hasInternet()) {
+    offlineReciterNotifier.value = null;
+    return null;
+  }
+
+  final File? file = await downloadedAyahFile(other, surah, ayah);
+  offlineReciterNotifier.value = file == null ? null : other;
+  return file;
+}
+
+// A message for someone who picks a reciter that is not downloaded for this
+// surah while there is no internet. Null when nothing needs to be said.
+Future<String?> offlineReciterWarning(Reciter picked, int surah) async {
+  if (isSurahDownloaded(picked.id, surah)) return null;
+
+  final Reciter? other = downloadedReciterFor(surah);
+  if (other == null) return null;
   if (await hasInternet()) return null;
 
-  return downloadedAyahFile(other, surah, ayah);
+  return '${picked.name} غير محمّل لهذه السورة ولا يوجد إنترنت، '
+      'فتُقرأ بصوت ${other.name}.';
 }

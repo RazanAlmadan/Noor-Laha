@@ -98,7 +98,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'اختاري القارئ',
+                  'اختر القارئ',
                   style: TextStyle(color: colors.mutedText, fontSize: 13),
                 ),
                 const SizedBox(height: 6),
@@ -173,7 +173,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
     // Another surah is downloading: only one at a time.
     if (active != null) {
       return Text(
-        'هناك تحميل جارٍ لسورة أخرى. انتظري حتى ينتهي، أو ألغيه من صفحة التحميلات.',
+        'هناك تحميل جارٍ لسورة أخرى. انتظر حتى ينتهي، أو ألغِه من صفحة التحميلات.',
         style: TextStyle(color: colors.mutedText, fontSize: 13, height: 1.6),
       );
     }
@@ -254,7 +254,7 @@ class DownloadProgressCard extends StatelessWidget {
       DownloadPhase.running =>
       'جاري التحميل · ${toArabicDigits(state.done)} من ${toArabicDigits(state.total)} آية',
       DownloadPhase.paused => 'متوقف مؤقتاً',
-      DownloadPhase.error => 'تعذّر التحميل. تأكدي من الاتصال ثم استكملي.',
+      DownloadPhase.error => 'تعذّر التحميل. تأكد من الاتصال ثم استكمل.',
     };
 
     return Column(

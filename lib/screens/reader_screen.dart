@@ -18,6 +18,7 @@ import '../core/reader_settings.dart';
 import '../data/quran_data.dart';
 import '../core/saved_items.dart';
 import '../core/quran_audio.dart';
+import '../core/audio_download_all.dart';
 import 'audio_bar.dart';
 
 // Quran reader. The user chooses between swiping pages or scrolling.
@@ -89,7 +90,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
     Future.microtask(QuranAudio.instance.stop);
     keepScreenOnNotifier.removeListener(_syncWakelock);
     // Let the screen sleep normally again when the reader closes.
-    unawaited(WakelockPlus.disable().catchError((Object _) {}));
+    if (fullQuranDownloadNotifier.value == null) {
+      unawaited(WakelockPlus.disable().catchError((Object _) {}));
+    }
     super.dispose();
   }
 
@@ -119,8 +122,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
   // Applies the "keep screen on" setting to the device.
   void _syncWakelock() {
     unawaited(
-      WakelockPlus.toggle(enable: keepScreenOnNotifier.value)
-          .catchError((Object _) {}),
+      WakelockPlus.toggle(
+        enable: keepScreenOnNotifier.value ||
+            fullQuranDownloadNotifier.value != null,
+      ).catchError((Object _) {}),
     );
   }
 

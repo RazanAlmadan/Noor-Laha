@@ -4,6 +4,7 @@ import '../core/app_colors.dart';
 import '../core/arabic_text.dart';
 import '../core/audio_data.dart';
 import '../core/quran_audio.dart';
+import '../core/audio_downloads.dart';
 import '../data/quran_data.dart';
 
 // The player bar at the bottom of the reader. It is hidden when nothing plays.
@@ -64,9 +65,14 @@ class _TopRow extends StatelessWidget {
     return Row(
       children: [
         Flexible(
-          child: ValueListenableBuilder<Reciter>(
-            valueListenable: reciterNotifier,
-            builder: (context, reciter, _) {
+          child: ListenableBuilder(
+            listenable: Listenable.merge([reciterNotifier, offlineReciterNotifier]),
+            builder: (context, _) {
+              // With no internet the downloaded reciter may be the one heard.
+              final Reciter reciter =
+                  offlineReciterNotifier.value ?? reciterNotifier.value;
+              final bool offline = offlineReciterNotifier.value != null;
+
               return InkWell(
                 onTap: () => showReciterPicker(context),
                 borderRadius: BorderRadius.circular(16),
@@ -80,6 +86,11 @@ class _TopRow extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (offline) ...[
+                        Icon(Icons.wifi_off_rounded,
+                            size: 15, color: colors.accent),
+                        const SizedBox(width: 4),
+                      ],
                       Flexible(
                         child: Text(
                           reciter.label,
@@ -389,10 +400,26 @@ Future<void> showReciterPicker(BuildContext context) {
                               reciter.style,
                               style: TextStyle(color: colors.mutedText),
                             ),
-                            onTap: () {
+                            trailing: _savedMark(reciter, colors),
+                            onTap: () async {
+                              final ScaffoldMessengerState messenger =
+                              ScaffoldMessenger.of(context);
+                              final int? surah =
+                                  QuranAudio.instance.current.value?.surah;
+
                               setReciter(reciter);
                               QuranAudio.instance.reciterChanged();
                               Navigator.of(sheetContext).pop();
+
+                              // No internet and this reciter is not
+                              // downloaded for this surah: explain.
+                              if (surah == null) return;
+                              final String? warning =
+                              await offlineReciterWarning(reciter, surah);
+                              if (warning == null) return;
+                              messenger.showSnackBar(
+                                SnackBar(content: Text(warning)),
+                              );
                             },
                           ),
                       ],
@@ -406,4 +433,12 @@ Future<void> showReciterPicker(BuildContext context) {
       );
     },
   );
+}
+
+// A small "downloaded" mark beside a reciter whose recitation of the playing
+// surah is saved on the phone.
+Widget? _savedMark(Reciter reciter, AppPalette colors) {
+  final int? surah = QuranAudio.instance.current.value?.surah;
+  if (surah == null || !isSurahDownloaded(reciter.id, surah)) return null;
+  return Icon(Icons.download_done_rounded, size: 20, color: colors.accent);
 }

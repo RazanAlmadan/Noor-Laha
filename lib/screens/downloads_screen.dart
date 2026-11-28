@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/arabic_text.dart';
 import '../core/audio_data.dart';
+import '../core/audio_download_all.dart';
 import '../core/audio_downloads.dart';
 import '../data/quran_data.dart';
 import 'download_sheet.dart';
 
-// The saved recitations: what is downloaded, its size, and delete.
+// The saved recitations, grouped by reciter: one card per reciter, with
+// delete-all, and a list of his surahs that opens when the card is tapped.
 class DownloadsScreen extends StatefulWidget {
   const DownloadsScreen({super.key});
 
@@ -17,6 +19,9 @@ class DownloadsScreen extends StatefulWidget {
 
 class _DownloadsScreenState extends State<DownloadsScreen> {
   late final Future<QuranData> _future = QuranRepository.instance.load();
+
+  // The reciters whose card is open.
+  final Set<String> _expanded = <String>{};
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +61,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                 listenable: Listenable.merge([
                   downloadedNotifier,
                   activeDownloadNotifier,
+                  fullQuranDownloadNotifier,
                 ]),
                 builder: (context, _) => _content(context, data),
               );
@@ -70,17 +76,15 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
     final colors = context.colors;
     final DownloadState? active = activeDownloadNotifier.value;
 
-    // Finished downloads as (surah, reciter id, bytes), in surah order.
-    final List<(int, String, int)> items = [
-      for (final MapEntry<String, int> e in downloadedNotifier.value.entries)
-        (
-        int.parse(e.key.split(':').last),
-        e.key.split(':').first,
-        e.value,
-        ),
-    ]..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+    // reciter id -> (surah number -> size in bytes).
+    final Map<String, Map<int, int>> byReciter = {};
+    for (final MapEntry<String, int> e in downloadedNotifier.value.entries) {
+      final List<String> parts = e.key.split(':');
+      (byReciter[parts.first] ??= {})[int.parse(parts.last)] = e.value;
+    }
 
-    final int total = items.fold<int>(0, (sum, item) => sum + item.$3);
+    final int total = downloadedNotifier.value.values
+        .fold<int>(0, (sum, bytes) => sum + bytes);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
@@ -101,31 +105,74 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           ),
           const SizedBox(height: 14),
         ],
-        if (items.isEmpty && active == null)
+        if (byReciter.isEmpty && active == null)
           Padding(
             padding: const EdgeInsets.only(top: 60),
             child: Text(
-              'لا توجد سور محمّلة بعد.\nحمّلي سورة من قائمة المصحف لتسمعيها بدون إنترنت.',
+              'لا توجد سور محمّلة بعد.\nحمّل سورة من قائمة المصحف لتسمعها بدون إنترنت.',
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.mutedText, height: 1.8),
             ),
           ),
-        if (items.isNotEmpty) ...[
+        if (byReciter.isNotEmpty) ...[
           Text(
             'المساحة المستخدمة: ${megabytesLabel(total)}',
             style: TextStyle(color: colors.mutedText, fontSize: 13),
           ),
           const SizedBox(height: 10),
-          for (final (int surah, String reciterId, int bytes) in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
+          for (final Reciter reciter in kReciters)
+            if (byReciter.containsKey(reciter.id))
+              _reciterCard(context, data, reciter, byReciter[reciter.id]!),
+        ],
+      ],
+    );
+  }
+
+  // One card for one reciter.
+  Widget _reciterCard(
+      BuildContext context,
+      QuranData data,
+      Reciter reciter,
+      Map<int, int> surahs,
+      ) {
+    final colors = context.colors;
+
+    final int all = data.surahs.length;
+    final int count = surahs.length;
+    final int bytes = surahs.values.fold<int>(0, (sum, b) => sum + b);
+    final bool complete = count >= all;
+    final bool open = _expanded.contains(reciter.id);
+
+    // No delete while a download of this reciter is running.
+    final bool busy = activeDownloadNotifier.value?.reciterId == reciter.id ||
+        fullQuranDownloadNotifier.value == reciter.id;
+
+    final String title =
+    complete ? 'القرآن كاملاً · ${reciter.name}' : reciter.name;
+    final String subtitle = complete
+        ? '${toArabicDigits(all)} سورة · ${megabytesLabel(bytes)}'
+        : '${toArabicDigits(count)} من ${toArabicDigits(all)} سورة · '
+        'لم يكتمل · ${megabytesLabel(bytes)}';
+
+    final List<int> numbers = surahs.keys.toList()..sort();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: colors.border),
+        ),
+        child: Column(
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => setState(() {
+                if (!_expanded.remove(reciter.id)) _expanded.add(reciter.id);
+              }),
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 6, 8),
-                decoration: BoxDecoration(
-                  color: colors.card,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.border),
-                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -133,7 +180,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'سورة ${data.surahs[surah - 1].name}',
+                            title,
                             style: TextStyle(
                               color: colors.title,
                               fontSize: 17,
@@ -142,7 +189,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${_reciterName(reciterId)} · ${megabytesLabel(bytes)}',
+                            subtitle,
                             style: TextStyle(
                               color: colors.mutedText,
                               fontSize: 13,
@@ -152,22 +199,113 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'حذف',
-                      icon: Icon(Icons.delete_outline_rounded,
-                          color: colors.mutedText),
-                      onPressed: () async {
-                        if (await confirmDeleteDownload(context)) {
-                          await deleteDownload(reciterId, surah);
+                      tooltip: busy
+                          ? 'التحميل جارٍ'
+                          : 'حذف كل ما حُمّل بهذا الصوت',
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: busy
+                            ? colors.mutedText.withValues(alpha: 0.4)
+                            : colors.mutedText,
+                      ),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                        if (await _confirmDeleteAll(
+                          context,
+                          reciter,
+                          count,
+                          bytes,
+                        )) {
+                          await deleteAllDownloadsOf(reciter.id);
                         }
                       },
                     ),
+                    Icon(
+                      open
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: colors.accent,
+                    ),
+                    const SizedBox(width: 6),
                   ],
                 ),
               ),
             ),
-        ],
-      ],
+            if (open) ...[
+              Divider(height: 1, color: colors.border),
+              for (final int number in numbers)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 6, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'سورة ${data.surahs[number - 1].name}',
+                          style: TextStyle(color: colors.bodyText),
+                        ),
+                      ),
+                      Text(
+                        megabytesLabel(surahs[number]!),
+                        style: TextStyle(
+                          color: colors.mutedText,
+                          fontSize: 12,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'حذف السورة',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 20,
+                          color: colors.mutedText,
+                        ),
+                        onPressed: () async {
+                          if (await confirmDeleteDownload(context)) {
+                            await deleteDownload(reciter.id, number);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 6),
+            ],
+          ],
+        ),
+      ),
     );
+  }
+
+  // Asks before deleting everything of one reciter.
+  Future<bool> _confirmDeleteAll(
+      BuildContext context,
+      Reciter reciter,
+      int count,
+      int bytes,
+      ) async {
+    final bool? yes = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف التحميلات'),
+        content: Text(
+          'سيُحذف تحميل ${toArabicDigits(count)} سورة '
+              '(${megabytesLabel(bytes)}) بصوت ${reciter.name} من جهازك، '
+              'ويمكنك تحميلها مرة أخرى بوجود الإنترنت.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    return yes == true;
   }
 
   // "كريم منصوري · مجلسي".
