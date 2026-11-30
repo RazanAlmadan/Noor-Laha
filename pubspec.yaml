@@ -67,6 +67,7 @@ flutter:
     - assets/data/quran.json
     - assets/images/ornaments/
     - assets/images/dedication/
+    - assets/data/duas.json
 
   fonts:
     - family: Tajawal

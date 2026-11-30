@@ -18,6 +18,7 @@ import 'core/tasbih_icon.dart';
 import 'core/wird_data.dart';
 import 'core/audio_data.dart';
 import 'core/audio_downloads.dart';
+import 'core/duas_data.dart';
 import 'screens/wird_screen.dart';
 import 'screens/tasbih_screen.dart';
 import 'screens/dedication_screen.dart';
@@ -38,6 +39,7 @@ Future<void> main() async {
   );
   await loadReaderSettings();
   await loadSavedItems();
+  await loadDuaSettings();
   await loadThemeMode();
   await loadTasbih();
   await loadWird();

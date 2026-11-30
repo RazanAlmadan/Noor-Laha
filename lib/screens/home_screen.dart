@@ -10,6 +10,7 @@ import '../core/saved_items.dart';
 import '../data/quran_data.dart';
 import 'reader_screen.dart';
 import 'favorites_screen.dart';
+import 'duas_screen.dart';
 
 // Hero image height, not counting the status bar. Increase it for a taller image.
 const double _heroBaseHeight = 270;
@@ -31,6 +32,13 @@ class HomeScreen extends StatelessWidget {
   void _openFavorites(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const FavoritesScreen()),
+    );
+  }
+
+  // Opens the duas and ziyarat screen on top of the current tab.
+  void _openDuas(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const DuasScreen()),
     );
   }
 
@@ -116,7 +124,6 @@ class HomeScreen extends StatelessWidget {
                             Expanded(
                               child: _SmallFeatureCard(
                                 title: 'المسبحة',
-                                subtitle: 'تسبيح الزهراء ومسابحك الخاصة',
                                 customIcon: const TasbihIcon(),
                                 onTap: () => onOpenTab(2),
                               ),
@@ -125,13 +132,21 @@ class HomeScreen extends StatelessWidget {
                             Expanded(
                               child: _SmallFeatureCard(
                                 title: 'المفضلة',
-                                subtitle: 'آياتك وسورك المحفوظة',
                                 icon: Icons.favorite_border_rounded,
                                 onTap: () => _openFavorites(context),
                               ),
                             ),
                           ],
                         ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // Duas and ziyarat, full width.
+                      _WideFeatureCard(
+                        title: 'الأدعية والزيارات',
+                        icon: Icons.auto_stories_rounded,
+                        onTap: () => _openDuas(context),
                       ),
 
                       const SizedBox(height: 22),
@@ -568,14 +583,12 @@ class _DailyWirdCard extends StatelessWidget {
 // Small card (used for recitations and favorites).
 class _SmallFeatureCard extends StatelessWidget {
   final String title;
-  final String subtitle;
   final IconData? icon;
   final Widget? customIcon; // Used instead of [icon] when it is given.
   final VoidCallback onTap;
 
   const _SmallFeatureCard({
     required this.title,
-    required this.subtitle,
     this.icon,
     this.customIcon,
     required this.onTap,
@@ -595,8 +608,7 @@ class _SmallFeatureCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
               Container(
                 width: 46,
@@ -613,24 +625,74 @@ class _SmallFeatureCard extends StatelessWidget {
                   child: customIcon!,
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: TextStyle(
-                  color: colors.title,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.title,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.mutedText,
-                  fontSize: 13,
-                  height: 1.4,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Same look as _SmallFeatureCard, but full width (icon beside the title).
+class _WideFeatureCard extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _WideFeatureCard({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Material(
+      color: colors.card,
+      borderRadius: BorderRadius.circular(24),
+      elevation: 2,
+      shadowColor: colors.shadow,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.softSurface,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: colors.accent, size: 25),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: colors.title,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
