@@ -103,10 +103,16 @@ List<_Block> _buildBlocks(List<DuaLine> lines) {
       continue;
     }
 
-    // Notes, headings and repeated lines stand alone too.
+    // Notes, headings, verses and repeated lines stand alone too.
     if (line.kind != null || line.repeat != null) {
       flush();
-      blocks.add(_Block(text: line.text, kind: line.kind, repeat: line.repeat));
+      blocks.add(_Block(
+        text: line.text,
+        kind: line.kind,
+        repeat: line.repeat,
+        // A 'verse' line is drawn as a paragraph whose pieces are coloured.
+        segments: line.kind == 'verse' ? _splitVerses(line.text) : const [],
+      ));
       continue;
     }
 
@@ -442,8 +448,9 @@ class _BlockView extends StatelessWidget {
 
       case 'note':
         return Container(
-          margin: const EdgeInsets.symmetric(vertical: 12),
-          padding: const EdgeInsets.all(12),
+          // Note scales with the dua font size, like the repeat badge.
+          margin: EdgeInsets.symmetric(vertical: fontSize * 0.4),
+          padding: EdgeInsets.all(fontSize * 0.5),
           decoration: BoxDecoration(
             color: colors.softSurface,
             borderRadius: BorderRadius.circular(14),
@@ -453,7 +460,8 @@ class _BlockView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colors.bodyText,
-              fontSize: 14,
+              // Half of the dua font size, never smaller than 14.
+              fontSize: (fontSize * 0.55).clamp(14.0, 30.0),
               height: 1.7,
             ),
           ),
@@ -474,7 +482,12 @@ class _BlockView extends StatelessWidget {
         block.segments.isEmpty ? [(block.text, false)] : block.segments;
 
         return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          // Repeated lines get a bigger gap below so the badge clearly
+          // belongs to the line above it, not the line below.
+          padding: EdgeInsets.only(
+            bottom: repeated ? fontSize
+                * 0.9 : 14,
+          ),
           child: Column(
             children: [
               SizedBox(
@@ -494,16 +507,23 @@ class _BlockView extends StatelessWidget {
               ),
               if (repeated)
                 Container(
-                  margin: const EdgeInsets.only(top: 4),
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  // Badge scales with the dua font size (base = 12 at size 24).
+                  margin: EdgeInsets.only(top: fontSize * 0.4),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: fontSize * 0.5,
+                    vertical: fontSize * 0.17,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.softSurface,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(fontSize * 0.5),
                   ),
                   child: Text(
                     'يُكرَّر ${toArabicDigits(block.repeat!)} مرات',
-                    style: TextStyle(color: colors.title, fontSize: 12),
+                    style: TextStyle(
+                      color: colors.title,
+                      // Half of the dua font size, never smaller than 12.
+                      fontSize: (fontSize * 0.5).clamp(12.0, 28.0),
+                    ),
                   ),
                 ),
             ],

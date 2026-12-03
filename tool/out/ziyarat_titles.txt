@@ -1,0 +1,100 @@
+wikishia	ns0	زيارة
+wikishia	ns0	زيارة آل ياسين
+wikishia	ns0	زيارة آل يس
+wikishia	ns0	زيارة أمين الله
+wikishia	ns0	زيارة أهل القبور
+wikishia	ns0	زيارة ال يس
+wikishia	ns0	زيارة الأئمة
+wikishia	ns0	زيارة الأئمة الكبيرة
+wikishia	ns0	زيارة الأربعين
+wikishia	ns0	زيارة الأمام المهدي
+wikishia	ns0	زيارة الإمام الحسين
+wikishia	ns0	زيارة الإمام الحسين(ع)
+wikishia	ns0	زيارة الإمام الحسين (ع)
+wikishia	ns0	زيارة الإمام الحسين (ع) في رجب
+wikishia	ns0	زيارة الإمام الحسين (ع) في شهر رجب
+wikishia	ns0	زيارة الإمام الحسين في الرجب
+wikishia	ns0	زيارة الائمة الجامعة
+wikishia	ns0	زيارة الاربعين
+wikishia	ns0	زيارة الامام الحسين في الرجب
+wikishia	ns0	زيارة الامام الحسين في رجب
+wikishia	ns0	زيارة الامام الحسين في شهر رجب
+wikishia	ns0	زيارة الجامعة
+wikishia	ns0	زيارة الجامعة الكبيرة
+wikishia	ns0	زيارة الحسين
+wikishia	ns0	زيارة الحسين في الرجب
+wikishia	ns0	زيارة الرجبية للإمام الحسين
+wikishia	ns0	زيارة الرجبية للإمام الحسين (ع)
+wikishia	ns0	زيارة الرجبية للامام الحسين
+wikishia	ns0	زيارة السادة
+wikishia	ns0	زيارة السادة (مراسيم)
+wikishia	ns0	زيارة السادة عيد الغدير
+wikishia	ns0	زيارة السادة يوم الغدير
+wikishia	ns0	زيارة السيدة المعصومة
+wikishia	ns0	زيارة السيدة المعصومة(ع)
+wikishia	ns0	زيارة السيدة المعصومة (ع)
+wikishia	ns0	زيارة السيدة فاطمة المعصومة
+wikishia	ns0	زيارة السيدة فاطمة المعصومة(ع)
+wikishia	ns0	زيارة السيدة فاطمة المعصومة (ع)
+wikishia	ns0	زيارة الشهداء
+wikishia	ns0	زيارة العاشور
+wikishia	ns0	زيارة العباس (ع)
+wikishia	ns0	زيارة القبور
+wikishia	ns0	زيارة المشي
+wikishia	ns0	زيارة المشي إلى الأماكن المقدسة
+wikishia	ns0	زيارة المشي إلى المقدسات
+wikishia	ns0	زيارة المقابر
+wikishia	ns0	زيارة الناحية
+wikishia	ns0	زيارة الناحية المقدسة
+wikishia	ns0	زيارة الناحية غير المشهورة
+wikishia	ns0	زيارة الناحية غير المعروفة
+wikishia	ns0	زيارة الناحيه المقدسه
+wikishia	ns0	زيارة الناس للسادة
+wikishia	ns0	زيارة الناس للسادة في يوم عيد الغدير
+wikishia	ns0	زيارة امين الله
+wikishia	ns0	زيارة جامعة الكبيرة
+wikishia	ns0	زيارة جامعة كبيرة
+wikishia	ns0	زيارة حسين
+wikishia	ns0	زيارة عاشورا
+wikishia	ns0	زيارة عاشوراء
+wikishia	ns0	زيارة عاشوراء (المشهورة)
+wikishia	ns0	زيارة قبر الحسين (ع)
+wikishia	ns0	زيارة قبور
+wikishia	ns0	زيارة ناحية المقدسة
+wikishia	ns0	زيارة وارث
+wikishia	ns0	الزيارة
+wikishia	ns0	الزيارة الأونلاين
+wikishia	ns0	الزيارة الافتراضية
+wikishia	ns0	الزيارة الجامعة الكبيرة
+wikishia	ns0	الزيارة الرجبية
+wikishia	ns0	الزيارة الرجبية للإمام الحسين
+wikishia	ns0	الزيارة الرجبية للإمام الحسين (ع)
+wikishia	ns0	الزيارة الرجبية للإمام الحسين عليه السلام
+wikishia	ns0	الزيارة الرجبية للامام الحسين
+wikishia	ns0	الزيارة الرجبية للامام الحسين عليه السلام
+wikishia	ns0	الزيارة الكبيرة
+wikishia	ns0	الزيارة الناحية
+wikishia	ns0	الزيارة عن بعد
+wikishia	ns0	الزيارة عن بعيد
+wikishia	ns0	الزيارة غير الحضورية
+wikishia	ns0	الزيارة ماشيا
+wikishia	ns0	الزيارة مشيا
+wikishia	ns0	الزيارة مشيا على الأقدام
+wikishia	ns3000	نص:زيارة آل ياسين
+wikishia	ns3000	نص:زيارة آل يس
+wikishia	ns3000	نص:زيارة أمين الله
+wikishia	ns3000	نص:زيارة الأربعين
+wikishia	ns3000	نص:زيارة الامام الحسين الرجبية
+wikishia	ns3000	نص:زيارة الرجبية للامام الحسين
+wikishia	ns3000	نص:زيارة الشهداء
+wikishia	ns3000	نص:زيارة الناحية المقدسة
+wikishia	ns3000	نص:زيارة عاشوراء
+wikishia	ns3000	نص:زيارة وارث
+wikishia	ns3000	نص:الزيارة الجامعة الكبيرة
+wikishia	ns3000	نص:الزيارة الرجبية للإمام الحسين عليه السلام
+wikisource	ns0	زيارة السيدة فاطمة المعصومة
+wikisource	ns0	زيارة القبور والاستنجاد بالمقبور
+wikisource	ns0	زيارة عاشوراء
+wikisource	ns0	الزيارة الجامعة الكبيرة
+wikisource	ns0	الزيارة الشرعية
+wikisource	ns0	الزيارة الشرعية والزيارة البدعية

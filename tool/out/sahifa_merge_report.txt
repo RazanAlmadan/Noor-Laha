@@ -1,0 +1,56 @@
+﻿== #1 1-in-praise-of-god: 97 -> 97 lines ==
+== #2 2-blessings-upon-gods-messenger: 35 -> 35 lines ==
+== #3 blessings-on-bearers-of-throne-and-angels: 56 -> 56 lines ==
+== #4 blessings-on-followers-and-attestors-to-prophets: 47 -> 47 lines ==
+== #5 prayer-for-people-under-guardianship: 55 -> 55 lines ==
+== #6 6-his-supplication-for-morning-and-evening: 88 -> 88 lines ==
+== #7 7-when-faced-with-worrisome-task: 36 -> 36 lines ==
+== #8 8-seeking-refuge-from-hateful-things: 40 -> 40 lines ==
+== #9 9-in-yearning-to-ask-forgiveness: 21 -> 21 lines ==
+== #10 10-seeking-asylum-with-god: 22 -> 22 lines ==
+== #11 11-seeking-asylum-with-god: 20 -> 20 lines ==
+== #12 12-his-supplication-in-confession-and-in-seeking-repentance-toward-god: 76 -> 76 lines ==
+== #13 13-in-seeking-needs: 47 -> 47 lines, 1 old lines to check ==
+  old line 42: وَتَذْكُرُ حَاجَتَكَ ثُمَّ تَسْجُدُ وَتَقُولُ فِي سُجُودِكَ
+== #14 14-when-hostility-was-shown-to-him: 47 -> 47 lines ==
+== #15 15-his-supplication-when-sick: 31 -> 31 lines ==
+== #16 16-in-asking-release-from-sins-and-seeking-pardon: 111 -> 111 lines ==
+== #17 17-when-he-mentioned-satan-sought-refuge-from-him: 64 -> 64 lines ==
+== #18 18-when-perils-were-repelled-or-requests-quickly-granted: 8 -> 8 lines ==
+== #19 19-his-supplication-in-asking-for-water-during-a-drought: 31 -> 31 lines ==
+== #20 20-makaerumul-akhlaq-noble-traits: 212 -> 212 lines ==
+== #21 21-when-something-made-him-sorrowful: 84 -> 84 lines ==
+== #22 22-his-supplication-in-hardship-effor-and-diffult-affairs: 73 -> 73 lines ==
+== #23 23-when-he-asked-god-for-well-being: 58 -> 58 lines ==
+== #24 24-his-prayer-for-parents: 70 -> 70 lines ==
+== #25 25-his-supplication-for-his-children: 75 -> 75 lines ==
+== #26 26-his-supplication-for-neighbours-and-friends: 32 -> 32 lines ==
+== #27 27-his-supplication-for-people-of-frontiers: 136 -> 136 lines ==
+== #28 28-his-supplication-in-fleeing-to-god-for-protection: 21 -> 21 lines ==
+== #29 29-his-supplication-when-his-provision-was-stinted: 11 -> 11 lines ==
+== #30 30-his-supplication-for-help-in-repaying-debts: 29 -> 29 lines ==
+== #31 31-in-mentioning-and-asking-for-repentance: 105 -> 105 lines ==
+== #32 32-his-supplication-in-the-night-prayer: 139 -> 139 lines ==
+== #33 33-his-supplication-in-asking-for-the-best: 19 -> 19 lines ==
+== #34 34-when-he-was-afflicted-or-saw-someone-afflicted-with-the-disgrace-of-sin: 24 -> 24 lines ==
+== #35 35-in-satisfaction-when-he-looked-upon-the-companions-of-this-world: 19 -> 19 lines ==
+== #36 36-when-he-saw-clouds-and-lightening-and-heard-the-thunder: 32 -> 32 lines ==
+== #37 37-acknowledging-shortcoming-in-thanksgiving: 39 -> 39 lines ==
+== #38 38-his-supplication-in-asking-pardon: 13 -> 13 lines ==
+== #39 39-his-supplication-in-seeking-pardon-and-mercy: 62 -> 62 lines ==
+== #40 40-when-he-remembered-death: 21 -> 21 lines ==
+== #41 41-his-supplication-in-asking-for-covering-and-protection: 18 -> 18 lines ==
+== #42 42-upon-completing-a-reading-of-the-quran: 126 -> 126 lines ==
+== #43 43-when-he-looked-at-the-new-crescent-moon: 35 -> 35 lines ==
+== #44 44-for-the-coming-of-the-month-of-ramadan: 101 -> 101 lines ==
+== #45 45-farewell-to-the-month-of-ramadan: 210 -> 210 lines ==
+== #46 46-on-the-day-of-fast-breaking-and-on-friday: 86 -> 86 lines ==
+== #47 47-his-supplication-on-the-day-of-arafah: 454 -> 454 lines ==
+== #48 48-his-supplication-on-the-day-of-sacrifice-and-friday: 144 -> 144 lines ==
+== #49 49-repelling-the-trickery-of-enemiees: 96 -> 96 lines ==
+== #50 50-his-supplication-in-fear: 37 -> 37 lines ==
+== #51 51-in-pleading-and-abasement: 74 -> 74 lines ==
+== #52 52-his-supplication-in-imploring-god: 68 -> 68 lines ==
+== #53 53-abasing-himself-before-god: 31 -> 31 lines ==
+== #54 54-removal-of-worries: 57 -> 45 lines, 1 old lines to check ==
+  old line 10: وَاقْرَأْ آيَةَ الْكُرْسِيِّ وَالْمُعَوِّذَتَيْنِ وَقُلْ هُوَ اللَّهُ أَحَدٌ
