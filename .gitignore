@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Mafatih al-Jinan source book and the text extracted from it
+tool/source/
+tool/out/mafatih_raw.txt
+tool/out/mafatih_styles.tsv
+tool/out/mafatih_compare.txt
+
+# Tafsir packs built by tool/build_tafsir.dart (hosted as GitHub Release assets)
+tool/out/tafsir/*.bin

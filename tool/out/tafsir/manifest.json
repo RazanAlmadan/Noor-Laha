@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "generatedBy": "tool/build_tafsir.dart",
+  "packs": [
+    {
+      "id": "majma-al-bayan",
+      "name": "مجمع البيان في تفسير القرآن",
+      "author": "الفضل بن الحسن الطبرسي (ت 548 هـ)",
+      "version": 1,
+      "file": "majma-al-bayan.bin",
+      "sizeBytes": 3351045,
+      "sha256": "524b89183783f4c9a2107c0c28e35a8220463dfd265a0c9b74d09b8bf760e2b4",
+      "license": "CC BY-NC-SA 4.0",
+      "source": "OpenITI + altafsir.com",
+      "openitiCommit": "cfc4157a3cf2054c0888f133970a4eaa3e22e58c",
+      "sourceFile": "0548IbnHasanTabarsi.TafsirMajmacBayan.Tafsir04003-ara1",
+      "sourceSha256": "3e1067a64f9953243db2eaf6e23393d9291468f8661612bc500693f027c4b662",
+      "sourceYml": "0548IbnHasanTabarsi.TafsirMajmacBayan.Tafsir04003-ara1.yml",
+      "sourceYmlSha256": "116e551749acf936df84dac1853d22a06c09b70c9278760304ebe3a71e215af1",
+      "sections": 1560
+    },
+    {
+      "id": "al-safi",
+      "name": "الصافي في تفسير كلام الله الوافي",
+      "author": "محمد محسن الفيض الكاشاني (ت 1091 هـ)",
+      "version": 1,
+      "file": "al-safi.bin",
+      "sizeBytes": 1518346,
+      "sha256": "6ab6f10e5a40c820bddebdfc958c92fca231217a89a1cefce227ba6ccdb5ef4e",
+      "license": "CC BY-NC-SA 4.0",
+      "source": "OpenITI + altafsir.com",
+      "openitiCommit": "cfc4157a3cf2054c0888f133970a4eaa3e22e58c",
+      "sourceFile": "1091MuhammadMuhsinFaydKashani.TafsirSafi.Tafsir04041-ara1",
+      "sourceSha256": "822c59a3c5be4b8588d28ebaa5d1a007e85b9c9a8a64f2de9ca6ece85b6c2437",
+      "sourceYml": "1091MuhammadMuhsinFaydKashani.TafsirSafi.Tafsir04041-ara1.yml",
+      "sourceYmlSha256": "a8b91f7be452d281db12f64318fa2acd9eeec1067f2272b1d4d69cba79979c69",
+      "sections": 1030
+    }
+  ]
+}
